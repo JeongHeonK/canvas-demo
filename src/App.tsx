@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { CanvasEditor } from "./components/Canvas/CanvasEditor";
 import { FpsMonitor } from "./components/Dashboard/FpsMonitor";
 import { HistoryStack } from "./components/Dashboard/HistoryStack";
@@ -6,38 +6,38 @@ import { MemoryComparison } from "./components/Dashboard/MemoryComparison";
 import { Layout } from "./components/Layout";
 import { BottomBar } from "./components/Tools/BottomBar";
 import { ToolPanel } from "./components/Tools/ToolPanel";
-import type { MaskImageData } from "./engine/bitmask";
-import { useCanvas } from "./hooks/useCanvas";
 import { useFps } from "./hooks/useFps";
-import type { Point } from "./types";
+import { useCanvasStore, useHistoryStore } from "./stores";
 
 function App() {
-  const [canvasSize, setCanvasSize] = useState({ width: 800, height: 600 });
-  const [image, setImage] = useState<HTMLImageElement | null>(null);
-  const [cursorVisible, setCursorVisible] = useState(false);
+  const canvasSize = useCanvasStore((s) => s.canvasSize);
+  const setCanvasSize = useCanvasStore((s) => s.setCanvasSize);
+  const setImage = useCanvasStore((s) => s.setImage);
+  const initMask = useCanvasStore((s) => s.initMask);
+  const image = useCanvasStore((s) => s.image);
+  const resetHistory = useHistoryStore((s) => s.reset);
+  const undo = useHistoryStore((s) => s.undo);
+  const redo = useHistoryStore((s) => s.redo);
 
-  const canvas = useCanvas(canvasSize.width, canvasSize.height);
   const fps = useFps();
 
-  // MaskImageData → ImageData conversion
-  const imageData = useMemo(() => {
-    if (!canvas.maskImageData) return null;
-    const { width, height, data } = canvas.maskImageData as MaskImageData;
-    return new ImageData(new Uint8ClampedArray(data), width, height);
-  }, [canvas.maskImageData]);
+  const loadImage = useCallback(
+    (src: string) => {
+      const img = new window.Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        setImage(img);
+        setCanvasSize(w, h);
+        initMask(w, h);
+        resetHistory(w, h);
+      };
+      img.src = src;
+    },
+    [setImage, setCanvasSize, initMask, resetHistory],
+  );
 
-  // Load image helper
-  const loadImage = useCallback((src: string) => {
-    const img = new window.Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      setImage(img);
-      setCanvasSize({ width: img.naturalWidth, height: img.naturalHeight });
-    };
-    img.src = src;
-  }, []);
-
-  // File → Image loader
   const loadFile = useCallback(
     (file: File) => {
       const reader = new FileReader();
@@ -52,7 +52,6 @@ function App() {
     [loadImage],
   );
 
-  // Drag and drop handlers
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -70,7 +69,6 @@ function App() {
     [loadFile],
   );
 
-  // Click to load image
   const handlePlaceholderClick = useCallback(() => {
     const input = document.createElement("input");
     input.type = "file";
@@ -84,44 +82,30 @@ function App() {
     input.click();
   }, [loadFile]);
 
-  // Mouse event adapters for CanvasEditor
-  const handleMouseDown = useCallback(
-    (pos: Point) => canvas.handleMouseDown(pos.x, pos.y),
-    [canvas.handleMouseDown],
-  );
-
-  const handleMouseMove = useCallback(
-    (pos: Point) => canvas.handleMouseMove(pos.x, pos.y),
-    [canvas.handleMouseMove],
-  );
-
-  const handleMouseEnter = useCallback(() => setCursorVisible(true), []);
-  const handleMouseLeave = useCallback(() => setCursorVisible(false), []);
-
   // Load sample image on mount
+  const hasLoadedRef = useRef(false);
   useEffect(() => {
-    if (!image) {
+    if (!hasLoadedRef.current) {
+      hasLoadedRef.current = true;
       loadImage(`${import.meta.env.BASE_URL}samples/annotation.png`);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loadImage]);
 
-  // T33: Keyboard shortcuts
+  // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
         e.preventDefault();
-        canvas.undo();
+        undo();
       }
       if ((e.ctrlKey || e.metaKey) && e.key === "z" && e.shiftKey) {
         e.preventDefault();
-        canvas.redo();
+        redo();
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [canvas.undo, canvas.redo]);
-
-  const cursorPos = canvas.cursorPos ?? { x: 0, y: 0 };
+  }, [undo, redo]);
 
   return (
     <div role="application" onDragOver={handleDragOver} onDrop={handleDrop} className="h-screen">
@@ -142,9 +126,7 @@ function App() {
             </div>
           </div>
         }
-        toolsPanel={
-          <ToolPanel tool={canvas.tool} onToolChange={canvas.setTool} onClear={canvas.clearMask} />
-        }
+        toolsPanel={<ToolPanel />}
         canvas={
           <div className="relative flex items-center justify-center">
             {!image ? (
@@ -157,47 +139,15 @@ function App() {
                 <span className="text-sm font-mono uppercase">Drop image or click to load</span>
               </button>
             ) : null}
-            <CanvasEditor
-              image={image}
-              maskImageData={imageData}
-              cursorPos={cursorPos}
-              brushSize={canvas.brushSize}
-              layerSeparation={canvas.layerSeparation}
-              cursorVisible={cursorVisible}
-              width={canvasSize.width}
-              height={canvasSize.height}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={canvas.handleMouseUp}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            />
+            <CanvasEditor />
           </div>
         }
-        bottomBar={
-          <BottomBar
-            brushSize={canvas.brushSize}
-            onBrushSizeChange={canvas.setBrushSize}
-            color={canvas.color}
-            onColorChange={canvas.setColor}
-            layerSeparation={canvas.layerSeparation}
-            onToggleLayerSeparation={canvas.toggleLayerSeparation}
-            workerEnabled={canvas.workerEnabled}
-            onToggleWorker={canvas.toggleWorker}
-          />
-        }
+        bottomBar={<BottomBar />}
         dashboard={
           <>
             <FpsMonitor fps={fps} />
-            <MemoryComparison memoryStats={canvas.memoryStats} />
-            <HistoryStack
-              undoCount={canvas.memoryStats.undoCount}
-              redoCount={canvas.memoryStats.redoCount}
-              canUndo={canvas.canUndo}
-              canRedo={canvas.canRedo}
-              onUndo={canvas.undo}
-              onRedo={canvas.redo}
-            />
+            <MemoryComparison />
+            <HistoryStack />
           </>
         }
       />

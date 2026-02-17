@@ -1,11 +1,4 @@
-interface HistoryStackProps {
-  undoCount: number;
-  redoCount: number;
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
-}
+import { useHistoryStore } from "../../stores";
 
 const MAX_HISTORY = 50;
 const TOTAL_SLOTS = 7;
@@ -14,14 +7,14 @@ function slotKey(index: number): string {
   return `slot-${index}`;
 }
 
-export function HistoryStack({
-  undoCount,
-  redoCount,
-  canUndo,
-  canRedo,
-  onUndo,
-  onRedo,
-}: HistoryStackProps) {
+export function HistoryStack() {
+  const undoCount = useHistoryStore((s) => s.memoryStats.undoCount);
+  const redoCount = useHistoryStore((s) => s.memoryStats.redoCount);
+  const canUndo = useHistoryStore((s) => s.canUndo);
+  const canRedo = useHistoryStore((s) => s.canRedo);
+  const undo = useHistoryStore((s) => s.undo);
+  const redo = useHistoryStore((s) => s.redo);
+
   const filledSlots = Math.min(undoCount, TOTAL_SLOTS);
 
   return (
@@ -32,7 +25,7 @@ export function HistoryStack({
           <button
             type="button"
             disabled={!canUndo}
-            onClick={onUndo}
+            onClick={undo}
             aria-label="Undo"
             className="text-gray-500 hover:text-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed"
           >
@@ -41,7 +34,7 @@ export function HistoryStack({
           <button
             type="button"
             disabled={!canRedo}
-            onClick={onRedo}
+            onClick={redo}
             aria-label="Redo"
             className="text-gray-500 hover:text-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed"
           >

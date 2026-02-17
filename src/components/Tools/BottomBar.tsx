@@ -1,13 +1,4 @@
-interface BottomBarProps {
-  brushSize: number;
-  onBrushSizeChange: (size: number) => void;
-  color: { r: number; g: number; b: number; a: number };
-  onColorChange: (color: { r: number; g: number; b: number; a: number }) => void;
-  layerSeparation: boolean;
-  onToggleLayerSeparation: () => void;
-  workerEnabled: boolean;
-  onToggleWorker: () => void;
-}
+import { useCanvasStore } from "../../stores";
 
 function rgbaToHex(color: { r: number; g: number; b: number }): string {
   const toHex = (n: number) => n.toString(16).padStart(2, "0");
@@ -26,16 +17,16 @@ function hexToRgba(hex: string): {
   return { r, g, b, a: 255 };
 }
 
-export function BottomBar({
-  brushSize,
-  onBrushSizeChange,
-  color,
-  onColorChange,
-  layerSeparation,
-  onToggleLayerSeparation,
-  workerEnabled,
-  onToggleWorker,
-}: BottomBarProps) {
+export function BottomBar() {
+  const brushSize = useCanvasStore((s) => s.brushSize);
+  const setBrushSize = useCanvasStore((s) => s.setBrushSize);
+  const color = useCanvasStore((s) => s.color);
+  const setColor = useCanvasStore((s) => s.setColor);
+  const layerSeparation = useCanvasStore((s) => s.layerSeparation);
+  const toggleLayerSeparation = useCanvasStore((s) => s.toggleLayerSeparation);
+  const workerEnabled = useCanvasStore((s) => s.workerEnabled);
+  const toggleWorker = useCanvasStore((s) => s.toggleWorker);
+
   const hexColor = rgbaToHex(color);
 
   return (
@@ -49,7 +40,7 @@ export function BottomBar({
             min={1}
             max={50}
             value={brushSize}
-            onChange={(e) => onBrushSizeChange(Number(e.target.value))}
+            onChange={(e) => setBrushSize(Number(e.target.value))}
             className="w-32 h-1 bg-gray-800 appearance-none cursor-pointer accent-[var(--accent)]"
           />
           <span className="text-xs font-mono text-[var(--accent)]">{brushSize}PX</span>
@@ -71,7 +62,7 @@ export function BottomBar({
               data-testid="color-picker"
               type="color"
               value={hexColor}
-              onChange={(e) => onColorChange(hexToRgba(e.target.value))}
+              onChange={(e) => setColor(hexToRgba(e.target.value))}
               className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
             />
           </span>
@@ -87,7 +78,7 @@ export function BottomBar({
           <input
             type="checkbox"
             checked={layerSeparation}
-            onChange={onToggleLayerSeparation}
+            onChange={toggleLayerSeparation}
             className="hidden peer"
           />
           <div className="w-3 h-3 border border-gray-600 peer-checked:bg-[var(--accent)] peer-checked:border-[var(--accent)]" />
@@ -99,7 +90,7 @@ export function BottomBar({
           <input
             type="checkbox"
             checked={workerEnabled}
-            onChange={onToggleWorker}
+            onChange={toggleWorker}
             className="hidden peer"
           />
           <div className="w-3 h-3 border border-gray-600 peer-checked:bg-[var(--accent)] peer-checked:border-[var(--accent)]" />

@@ -1,34 +1,33 @@
-import { memo, useMemo } from "react";
+import type Konva from "konva";
+import { memo, useRef } from "react";
 import { Image, Layer } from "react-konva";
+import { useEffectOnChange } from "../../hooks/useEffectOnChange";
 
 interface DrawingLayerProps {
-  maskImageData: ImageData | null;
+  maskCanvas: HTMLCanvasElement;
   width: number;
   height: number;
+  maskVersion: number;
 }
 
 export const DrawingLayer = memo(function DrawingLayer({
-  maskImageData,
+  maskCanvas,
   width,
   height,
+  maskVersion,
 }: DrawingLayerProps) {
-  // Derive canvas from maskImageData during render (rerender-derived-state-no-effect)
-  const maskCanvas = useMemo(() => {
-    if (!maskImageData) return null;
+  const imageRef = useRef<Konva.Image>(null);
 
-    const canvas = document.createElement("canvas");
-    canvas.width = maskImageData.width;
-    canvas.height = maskImageData.height;
-
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.putImageData(maskImageData, 0, 0);
+  useEffectOnChange(() => {
+    const node = imageRef.current;
+    if (node && typeof node.getLayer === "function") {
+      node.getLayer()?.batchDraw();
     }
-
-    return canvas;
-  }, [maskImageData]);
+  }, maskVersion);
 
   return (
-    <Layer>{maskCanvas ? <Image image={maskCanvas} width={width} height={height} /> : null}</Layer>
+    <Layer>
+      <Image ref={imageRef} image={maskCanvas} width={width} height={height} />
+    </Layer>
   );
 });

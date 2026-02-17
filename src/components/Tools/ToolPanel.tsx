@@ -1,10 +1,5 @@
+import { useCanvasStore } from "../../stores";
 import type { ToolType } from "../../types";
-
-interface ToolPanelProps {
-  tool: ToolType;
-  onToolChange: (tool: ToolType) => void;
-  onClear: () => void;
-}
 
 const tools: { type: ToolType; icon: string; label: string; shortcut: string }[] = [
   { type: "brush", icon: "brush", label: "Brush", shortcut: "B" },
@@ -12,14 +7,18 @@ const tools: { type: ToolType; icon: string; label: string; shortcut: string }[]
   { type: "floodFill", icon: "format_color_fill", label: "Fill", shortcut: "G" },
 ];
 
-export function ToolPanel({ tool, onToolChange, onClear }: ToolPanelProps) {
+export function ToolPanel() {
+  const tool = useCanvasStore((s) => s.tool);
+  const setTool = useCanvasStore((s) => s.setTool);
+  const clearMask = useCanvasStore((s) => s.clearCurrentMask);
+
   return (
     <div className="flex flex-col gap-px bg-[var(--border)] industrial-border shadow-2xl">
       {tools.map(({ type, icon, label, shortcut }) => (
         <button
           key={type}
           type="button"
-          onClick={() => onToolChange(type)}
+          onClick={() => setTool(type)}
           className={`w-12 h-12 flex items-center justify-center transition-all group relative ${
             tool === type
               ? "bg-[var(--accent)] text-black"
@@ -34,7 +33,7 @@ export function ToolPanel({ tool, onToolChange, onClear }: ToolPanelProps) {
       ))}
       <button
         type="button"
-        onClick={onClear}
+        onClick={clearMask}
         className="w-12 h-12 flex items-center justify-center bg-black hover:bg-red-900/20 text-gray-500 hover:text-red-500 transition-all group relative border-t border-[var(--border)]"
       >
         <span className="material-symbols-outlined">delete</span>

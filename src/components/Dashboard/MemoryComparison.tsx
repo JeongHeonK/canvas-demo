@@ -1,8 +1,4 @@
-import type { MemoryStats } from "../../types";
-
-interface MemoryComparisonProps {
-  memoryStats: MemoryStats;
-}
+import { useHistoryStore } from "../../stores";
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
@@ -11,7 +7,8 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function MemoryComparison({ memoryStats }: MemoryComparisonProps) {
+export function MemoryComparison() {
+  const memoryStats = useHistoryStore((s) => s.memoryStats);
   const { naiveBytes, compressedBytes, ratio } = memoryStats;
   const compressedPercent = Math.round(ratio * 100);
 

@@ -2,7 +2,7 @@ import { memo } from "react";
 import { Image, Layer } from "react-konva";
 
 interface BackgroundLayerProps {
-  image: HTMLImageElement | null;
+  image: HTMLImageElement | HTMLCanvasElement | null;
   width: number;
   height: number;
 }

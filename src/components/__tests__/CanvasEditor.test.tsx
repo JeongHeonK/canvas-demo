@@ -18,28 +18,33 @@ vi.mock("react-konva", () => {
   };
 });
 
-import { render, screen } from "@testing-library/react";
-import { CanvasEditor } from "../Canvas/CanvasEditor";
+// Mock renderMaskToCanvas to avoid ImageData dependency in jsdom
+vi.mock("../../stores", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../stores")>();
+  const fakeCanvas = document.createElement("canvas");
+  return {
+    ...actual,
+    renderMaskToCanvas: () => fakeCanvas,
+  };
+});
 
-const defaultProps = {
-  image: null,
-  maskImageData: null,
-  cursorPos: { x: 100, y: 100 },
-  brushSize: 10,
-  layerSeparation: true,
-  cursorVisible: true,
-  width: 800,
-  height: 600,
-  onMouseDown: vi.fn(),
-  onMouseMove: vi.fn(),
-  onMouseUp: vi.fn(),
-  onMouseEnter: vi.fn(),
-  onMouseLeave: vi.fn(),
-};
+import { render, screen } from "@testing-library/react";
+import { useCanvasStore } from "../../stores";
+import { CanvasEditor } from "../Canvas/CanvasEditor";
 
 describe("CanvasEditor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useCanvasStore.setState({
+      tool: "brush",
+      brushSize: 10,
+      color: { r: 255, g: 0, b: 0, a: 128 },
+      layerSeparation: true,
+      workerEnabled: true,
+      canvasSize: { width: 800, height: 600 },
+      image: null,
+      maskVersion: 0,
+    });
   });
 
   afterEach(() => {
@@ -47,21 +52,20 @@ describe("CanvasEditor", () => {
   });
 
   it("renders a Stage", () => {
-    render(<CanvasEditor {...defaultProps} />);
-
+    render(<CanvasEditor />);
     expect(screen.getByTestId("stage")).toBeInTheDocument();
   });
 
   it("renders 3 layers when layerSeparation is true", () => {
-    render(<CanvasEditor {...defaultProps} layerSeparation={true} />);
-
+    useCanvasStore.setState({ layerSeparation: true });
+    render(<CanvasEditor />);
     const layers = screen.getAllByTestId("layer");
     expect(layers.length).toBe(3);
   });
 
   it("renders 1 layer when layerSeparation is false", () => {
-    render(<CanvasEditor {...defaultProps} layerSeparation={false} />);
-
+    useCanvasStore.setState({ layerSeparation: false });
+    render(<CanvasEditor />);
     const layers = screen.getAllByTestId("layer");
     expect(layers.length).toBe(1);
   });
