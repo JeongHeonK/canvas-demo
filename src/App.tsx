@@ -95,7 +95,7 @@ function App() {
         e.preventDefault();
         undo();
       }
-      if ((e.ctrlKey || e.metaKey) && e.key === "z" && e.shiftKey) {
+      if ((e.ctrlKey || e.metaKey) && ((e.key === "Z" && e.shiftKey) || e.key === "y")) {
         e.preventDefault();
         redo();
       }

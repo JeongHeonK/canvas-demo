@@ -72,7 +72,9 @@ export const CanvasEditor = memo(function CanvasEditor() {
 
       if (tool === "floodFill") {
         floodFillAt(pos.x, pos.y)
-          .then(() => pushState())
+          .then((changed) => {
+            if (changed) pushState();
+          })
           .catch(console.error);
         return;
       }

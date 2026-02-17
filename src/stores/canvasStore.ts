@@ -34,7 +34,7 @@ interface CanvasStoreState {
   stopPainting: () => void;
   clearCurrentMask: () => void;
   bumpMaskVersion: () => void;
-  floodFillAt: (x: number, y: number) => Promise<void>;
+  floodFillAt: (x: number, y: number) => Promise<boolean>;
 }
 
 // Module-level non-reactive state
@@ -192,13 +192,17 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
   bumpMaskVersion: () => set((s) => ({ maskVersion: s.maskVersion + 1 })),
 
   floodFillAt: async (x, y) => {
-    if (isFloodFilling) return;
+    if (isFloodFilling) return false;
+    const { canvasSize } = get();
+    const idx = y * canvasSize.width + x;
+    if (mask[idx] === 1) return false;
+
     isFloodFilling = true;
     try {
-      const { canvasSize } = get();
       const result = await floodFillWorker.fill(mask, x, y, 1, canvasSize.width, canvasSize.height);
       mask.set(result);
       set((s) => ({ maskVersion: s.maskVersion + 1 }));
+      return true;
     } finally {
       isFloodFilling = false;
     }
