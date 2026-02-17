@@ -71,7 +71,9 @@ export const CanvasEditor = memo(function CanvasEditor() {
       if (!pos) return;
 
       if (tool === "floodFill") {
-        floodFillAt(pos.x, pos.y).then(() => pushState());
+        floodFillAt(pos.x, pos.y)
+          .then(() => pushState())
+          .catch(console.error);
         return;
       }
       startPainting(pos.x, pos.y);
@@ -104,21 +106,20 @@ export const CanvasEditor = memo(function CanvasEditor() {
   const handleWheel = useCallback(
     (e: KonvaStageEvent) => {
       e.evt.preventDefault();
-      const wheelEvt = e.evt as WheelEvent;
+      if (!("deltaY" in e.evt)) return;
       const stage = e.target.getStage();
       const pointer = stage?.getPointerPosition();
       if (!pointer) return;
 
-      const direction = wheelEvt.deltaY < 0 ? 1 : -1;
+      const direction = e.evt.deltaY < 0 ? 1 : -1;
       const newScale = direction > 0 ? scale * ZOOM_FACTOR : scale / ZOOM_FACTOR;
       setScale(newScale, pointer.x, pointer.y);
     },
     [scale, setScale],
   );
 
-  // Render mask to reusable canvas (0 allocation)
+  // Derive mask canvas from current state (idempotent — safe in StrictMode double render)
   const maskCanvas = renderMaskToCanvas(width, height, color.r, color.g, color.b, color.a);
-  // Use maskVersion to ensure React knows it changed
   void maskVersion;
 
   const half = brushSize / 2;
