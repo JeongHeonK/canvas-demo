@@ -1,11 +1,6 @@
 import { useHistoryStore } from "../../../features/painting";
 
 const MAX_HISTORY = 50;
-const TOTAL_SLOTS = 7;
-
-function slotKey(index: number): string {
-  return `slot-${index}`;
-}
 
 export function HistoryStack() {
   const undoCount = useHistoryStore((s) => s.memoryStats.undoCount);
@@ -15,7 +10,7 @@ export function HistoryStack() {
   const undo = useHistoryStore((s) => s.undo);
   const redo = useHistoryStore((s) => s.redo);
 
-  const filledSlots = Math.min(Math.ceil((undoCount / MAX_HISTORY) * TOTAL_SLOTS), TOTAL_SLOTS);
+  const percent = Math.min((undoCount / MAX_HISTORY) * 100, 100);
 
   return (
     <div className="industrial-border bg-black/95 p-4">
@@ -43,23 +38,12 @@ export function HistoryStack() {
         </div>
       </div>
 
-      <div className="flex gap-px h-6 w-full bg-[var(--border)] p-px">
-        {Array.from({ length: TOTAL_SLOTS }, (_, i) => {
-          if (i < filledSlots) {
-            const opacity = 30 + Math.round((70 * (i + 1)) / filledSlots);
-            return (
-              <div
-                key={slotKey(i)}
-                className="flex-1"
-                style={{
-                  backgroundColor: "var(--accent)",
-                  opacity: opacity / 100,
-                }}
-              />
-            );
-          }
-          return <div key={slotKey(i)} className="flex-1 bg-gray-900" />;
-        })}
+      <div className="w-full h-1.5 bg-gray-900">
+        <div
+          data-testid="history-bar"
+          className="h-full bg-[var(--accent)] transition-all duration-150"
+          style={{ width: `${percent}%` }}
+        />
       </div>
 
       <div className="flex justify-between text-[8px] font-mono text-gray-600 mt-2 uppercase">
