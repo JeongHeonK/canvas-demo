@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef } from "react";
-import { CanvasEditor } from "./widgets/canvas-editor";
-import { FpsMonitor, HistoryStack, MemoryComparison } from "./widgets/dashboard";
-import { Layout } from "./widgets/layout";
-import { useCanvasStore } from "./features/painting/model/canvasStore";
-import { useHistoryStore } from "./features/painting/model/historyStore";
-import { BottomBar } from "./features/tools/ui/BottomBar";
-import { ToolPanel } from "./features/tools/ui/ToolPanel";
-import { useFps } from "./shared/hooks/useFps";
+import { useCanvasStore, useHistoryStore } from "../features/painting";
+import { BottomBar, ToolPanel } from "../features/tools";
+import { useFps } from "../shared/hooks";
+import { CanvasEditor } from "../widgets/canvas-editor";
+import { FpsMonitor, HistoryStack, MemoryComparison } from "../widgets/dashboard";
+import { Layout } from "../widgets/layout";
 
 function App() {
   const canvasSize = useCanvasStore((s) => s.canvasSize);
