@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useCanvasStore, useHistoryStore } from "../features/painting";
 import { BottomBar, ToolPanel } from "../features/tools";
 import { useFps } from "../shared/hooks";
+import type { ToolType } from "../shared/types";
 import { CanvasEditor } from "../widgets/canvas-editor";
 import { FpsMonitor, HistoryStack, MemoryComparison } from "../widgets/dashboard";
 import { Layout } from "../widgets/layout";
@@ -12,6 +13,7 @@ function App() {
   const initMask = useCanvasStore((s) => s.initMask);
   const image = useCanvasStore((s) => s.image);
   const resetHistory = useHistoryStore((s) => s.reset);
+  const setTool = useCanvasStore((s) => s.setTool);
   const undo = useHistoryStore((s) => s.undo);
   const redo = useHistoryStore((s) => s.redo);
 
@@ -87,6 +89,7 @@ function App() {
 
   // Keyboard shortcuts
   useEffect(() => {
+    const toolKeys: Record<string, ToolType> = { b: "brush", e: "eraser", g: "floodFill" };
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
         e.preventDefault();
@@ -96,10 +99,14 @@ function App() {
         e.preventDefault();
         redo();
       }
+      const tool = toolKeys[e.key.toLowerCase()];
+      if (tool && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        setTool(tool);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [undo, redo]);
+  }, [undo, redo, setTool]);
 
   return (
     <div role="application" onDragOver={handleDragOver} onDrop={handleDrop} className="h-screen">
