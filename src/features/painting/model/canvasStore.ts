@@ -73,20 +73,15 @@ export function renderMaskToCanvas(
     imageDataBuffer = new ImageData(w, h);
   }
 
-  const data = imageDataBuffer.data;
+  const data32 = new Uint32Array(imageDataBuffer.data.buffer);
+  // Little-endian ABGR layout for Uint32Array view
+  const rgba32 = (a << 24) | (b << 16) | (g << 8) | r;
   const len = mask.length;
+
+  data32.fill(0);
   for (let i = 0; i < len; i++) {
-    const offset = i * 4;
     if (mask[i] !== 0) {
-      data[offset] = r;
-      data[offset + 1] = g;
-      data[offset + 2] = b;
-      data[offset + 3] = a;
-    } else {
-      data[offset] = 0;
-      data[offset + 1] = 0;
-      data[offset + 2] = 0;
-      data[offset + 3] = 0;
+      data32[i] = rgba32;
     }
   }
 
