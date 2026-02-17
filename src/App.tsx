@@ -11,7 +11,6 @@ import { useCanvasStore, useHistoryStore } from "./stores";
 
 function App() {
   const canvasSize = useCanvasStore((s) => s.canvasSize);
-  const setCanvasSize = useCanvasStore((s) => s.setCanvasSize);
   const setImage = useCanvasStore((s) => s.setImage);
   const initMask = useCanvasStore((s) => s.initMask);
   const image = useCanvasStore((s) => s.image);
@@ -26,16 +25,14 @@ function App() {
       const img = new window.Image();
       img.crossOrigin = "anonymous";
       img.onload = () => {
-        const w = img.naturalWidth;
-        const h = img.naturalHeight;
         setImage(img);
-        setCanvasSize(w, h);
-        initMask(w, h);
-        resetHistory(w, h);
+        const { width: finalW, height: finalH } = useCanvasStore.getState().canvasSize;
+        initMask(finalW, finalH);
+        resetHistory(finalW, finalH);
       };
       img.src = src;
     },
-    [setImage, setCanvasSize, initMask, resetHistory],
+    [setImage, initMask, resetHistory],
   );
 
   const loadFile = useCallback(

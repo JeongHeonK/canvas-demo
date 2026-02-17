@@ -26,6 +26,7 @@ interface CanvasStoreState {
   toggleLayerSeparation: () => void;
   toggleWorker: () => void;
   setCanvasSize: (width: number, height: number) => void;
+  /** 내부적으로 MAX_DIMENSION 초과 시 HTMLCanvasElement로 다운스케일 후 저장 */
   setImage: (img: HTMLImageElement | null) => void;
   initMask: (width: number, height: number) => void;
   paint: (x: number, y: number) => void;
@@ -39,6 +40,7 @@ interface CanvasStoreState {
 // Module-level non-reactive state
 let mask: Uint8Array = new Uint8Array(0);
 let isPainting = false;
+let isFloodFilling = false;
 let lastPoint: Point | null = null;
 let offscreenCanvas: HTMLCanvasElement | null = null;
 let imageDataBuffer: ImageData | null = null;
@@ -128,7 +130,7 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
     let h = img.naturalHeight;
 
     if (w <= MAX_DIMENSION && h <= MAX_DIMENSION) {
-      set({ image: img });
+      set({ image: img, canvasSize: { width: w, height: h } });
       return;
     }
 
@@ -154,6 +156,7 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
   },
 
   paint: (x, y) => {
+    if (isFloodFilling) return;
     const { brushSize, tool, canvasSize } = get();
     const value = tool === "eraser" ? 0 : 1;
     const { width, height } = canvasSize;
@@ -170,6 +173,7 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
   },
 
   startPainting: (x, y) => {
+    if (isFloodFilling) return;
     isPainting = true;
     lastPoint = null;
     get().paint(x, y);
@@ -188,10 +192,16 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
   bumpMaskVersion: () => set((s) => ({ maskVersion: s.maskVersion + 1 })),
 
   floodFillAt: async (x, y) => {
-    const { canvasSize } = get();
-    const result = await floodFillWorker.fill(mask, x, y, 1, canvasSize.width, canvasSize.height);
-    mask.set(result);
-    set((s) => ({ maskVersion: s.maskVersion + 1 }));
+    if (isFloodFilling) return;
+    isFloodFilling = true;
+    try {
+      const { canvasSize } = get();
+      const result = await floodFillWorker.fill(mask, x, y, 1, canvasSize.width, canvasSize.height);
+      mask.set(result);
+      set((s) => ({ maskVersion: s.maskVersion + 1 }));
+    } finally {
+      isFloodFilling = false;
+    }
   },
 }));
 
