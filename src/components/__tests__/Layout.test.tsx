@@ -31,13 +31,39 @@ describe("Layout", () => {
     expect(screen.getByTestId("layout-dashboard")).toHaveTextContent("My Dashboard");
   });
 
-  it("uses flex layout with full height", () => {
+  it("uses floating panel layout with full screen", () => {
     const { container } = render(
       <Layout toolsPanel={<div />} canvas={<div />} dashboard={<div />} />,
     );
 
     const root = container.firstElementChild as HTMLElement;
-    expect(root.className).toMatch(/flex/);
     expect(root.className).toMatch(/h-screen/);
+    expect(root.className).toMatch(/w-screen/);
+  });
+
+  it("renders optional bottomBar when provided", () => {
+    render(
+      <Layout
+        toolsPanel={<div />}
+        canvas={<div />}
+        dashboard={<div />}
+        bottomBar={<div>Bottom Bar Content</div>}
+      />,
+    );
+
+    expect(screen.getByText("Bottom Bar Content")).toBeInTheDocument();
+  });
+
+  it("renders optional header when provided", () => {
+    render(
+      <Layout
+        toolsPanel={<div />}
+        canvas={<div />}
+        dashboard={<div />}
+        header={<div>Header Content</div>}
+      />,
+    );
+
+    expect(screen.getByText("Header Content")).toBeInTheDocument();
   });
 });

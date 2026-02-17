@@ -12,14 +12,14 @@ describe("MemoryComparison", () => {
     redoCount: 2,
   };
 
-  it("renders naive (red) and compressed (green) bars", () => {
+  it("renders naive (red) and compressed (accent) bars", () => {
     render(<MemoryComparison memoryStats={stats} />);
 
     const naiveBar = screen.getByTestId("bar-naive");
     const compressedBar = screen.getByTestId("bar-compressed");
 
     expect(naiveBar.className).toMatch(/red/);
-    expect(compressedBar.className).toMatch(/green/);
+    expect(compressedBar.className).toMatch(/accent/);
   });
 
   it("displays compression ratio as percentage", () => {
