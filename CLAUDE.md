@@ -9,37 +9,47 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Architecture
 
 ```
-canvas-demo/
-├── docs/
-├── public/
-├── src/
+src/
+├── app/                    # [L1] 앱 초기화, 전체 조합
+│   ├── App.tsx
+│   └── index.ts
+├── widgets/                # [L2] 독립 UI 블록
+│   ├── canvas-editor/      #   캔버스 에디터 (CanvasEditor, BackgroundLayer, DrawingLayer, UILayer)
+│   ├── dashboard/          #   진단 패널 (FpsMonitor, MemoryComparison, HistoryStack)
+│   └── layout/             #   레이아웃 셸
+├── features/               # [L3] 사용자 시나리오/액션
+│   ├── painting/           #   그리기 + 히스토리 (canvasStore, historyStore)
+│   ├── tools/              #   도구 선택 UI (ToolPanel, BottomBar)
+│   └── viewport/           #   줌/패닝/커서 (viewportStore, cursorStore)
+└── shared/                 # [L4] 재사용 유틸, 타입, 엔진
+    ├── engine/             #   bitmask, flood-fill, rle, history, worker
+    ├── hooks/              #   useFps, useEffectOnChange
+    ├── types/              #   ToolType, Point, MemoryStats 등
+    └── workers/            #   flood-fill.worker.ts
 ```
 
-[TODO: 각 디렉토리의 역할을 설명하세요]
+의존성 흐름: `app → widgets → features → shared` (단방향)
 
 ## Architecture Principles
 
 ### Feature-Sliced Design (FSD)
 
-레이어 규칙: 상위 레이어만 하위 레이어를 import할 수 있다.
+레이어 규칙: 상위 레이어만 하위 레이어를 import할 수 있다. 싱글 페이지 앱이므로 `pages/`, `entities/` 레이어는 생략.
 
 ```
-app/        → 앱 초기화, 프로바이더, 라우팅, 글로벌 스타일
+app/        → 앱 초기화, 전체 조합
   ↓
-pages/      → 페이지 단위 컴포지션 (라우트별 조합)
+widgets/    → 독립적 UI 블록 (canvas-editor, dashboard, layout)
   ↓
-widgets/    → 독립적 UI 블록 (Header, Sidebar 등)
+features/   → 사용자 시나리오/액션 (painting, tools, viewport)
   ↓
-features/   → 사용자 시나리오/액션 (auth, create-post 등)
-  ↓
-entities/   → 비즈니스 엔티티 (user, product, order 등)
-  ↓
-shared/     → 재사용 유틸, UI kit, API 클라이언트, 타입, 설정
+shared/     → 재사용 유틸, 타입, 엔진
 ```
 
-- **단방향 의존성**: 같은 레이어 또는 상위 레이어에서 import 금지 (예: features → features ✗, entities → features ✗)
+- **단방향 의존성**: 같은 레이어 또는 상위 레이어에서 import 금지 (예: features → features ✗)
 - **Public API**: 각 slice는 `index.ts`로 외부 인터페이스 정의. 내부 모듈 직접 import 금지
 - **Slice 독립성**: 같은 레이어의 slice끼리 직접 import 금지. cross-import 필요 시 하위 레이어로 추출
+- **허용된 예외**: `features/tools → features/painting` (단방향, painting을 하위 의존으로 취급)
 
 ### Slice 내부 구조 (Segments)
 
