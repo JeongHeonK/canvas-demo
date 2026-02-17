@@ -155,13 +155,14 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
     const { brushSize, tool, canvasSize } = get();
     const value = tool === "eraser" ? 0 : 1;
     const { width, height } = canvasSize;
+    const radius = Math.floor(brushSize / 2);
 
     if (lastPoint) {
       bresenhamLine(lastPoint.x, lastPoint.y, x, y, (bx, by) => {
-        applyBrush(mask, bx, by, brushSize, value, width, height);
+        applyBrush(mask, bx, by, radius, value, width, height);
       });
     } else {
-      applyBrush(mask, x, y, brushSize, value, width, height);
+      applyBrush(mask, x, y, radius, value, width, height);
     }
     lastPoint = { x, y };
     set((s) => ({ maskVersion: s.maskVersion + 1 }));
