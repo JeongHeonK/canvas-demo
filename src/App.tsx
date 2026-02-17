@@ -6,7 +6,7 @@ import { MemoryComparison } from "./components/Dashboard/MemoryComparison";
 import { Layout } from "./components/Layout";
 import { BottomBar } from "./components/Tools/BottomBar";
 import { ToolPanel } from "./components/Tools/ToolPanel";
-import { useFps } from "./hooks/useFps";
+import { useFps } from "./shared/hooks/useFps";
 import { useCanvasStore, useHistoryStore } from "./stores";
 
 function App() {

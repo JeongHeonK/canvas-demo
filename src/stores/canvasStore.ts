@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { applyBrush, bresenhamLine, clearMask, createMask } from "../engine/bitmask";
-import { FloodFillWorker } from "../engine/worker";
-import type { Point, ToolType } from "../types";
+import { applyBrush, bresenhamLine, clearMask, createMask } from "../shared/engine/bitmask";
+import { FloodFillWorker } from "../shared/engine/worker";
+import type { Point, ToolType } from "../shared/types";
 
 interface RGBA {
   r: number;

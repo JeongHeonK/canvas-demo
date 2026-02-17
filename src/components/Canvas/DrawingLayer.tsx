@@ -1,7 +1,7 @@
 import type Konva from "konva";
 import { memo, useRef } from "react";
 import { Image, Layer } from "react-konva";
-import { useEffectOnChange } from "../../hooks/useEffectOnChange";
+import { useEffectOnChange } from "../../shared/hooks/useEffectOnChange";
 
 interface DrawingLayerProps {
   maskCanvas: HTMLCanvasElement;

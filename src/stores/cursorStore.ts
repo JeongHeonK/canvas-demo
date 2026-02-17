@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Point } from "../types";
+import type { Point } from "../shared/types";
 
 interface CursorState {
   pos: Point | null;

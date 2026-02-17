@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { setMaskPixel } from "../../engine/bitmask";
+import { setMaskPixel } from "../../shared/engine/bitmask";
 import { getMask, useCanvasStore } from "../canvasStore";
 import { useHistoryStore } from "../historyStore";
 

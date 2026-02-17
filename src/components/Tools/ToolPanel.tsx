@@ -1,5 +1,5 @@
 import { useCanvasStore } from "../../stores";
-import type { ToolType } from "../../types";
+import type { ToolType } from "../../shared/types";
 
 const tools: { type: ToolType; icon: string; label: string; shortcut: string }[] = [
   { type: "brush", icon: "brush", label: "Brush", shortcut: "B" },
