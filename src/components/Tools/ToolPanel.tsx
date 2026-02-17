@@ -3,60 +3,45 @@ import type { ToolType } from "../../types";
 interface ToolPanelProps {
   tool: ToolType;
   onToolChange: (tool: ToolType) => void;
-  color: { r: number; g: number; b: number; a: number };
-  onColorChange: (color: { r: number; g: number; b: number; a: number }) => void;
   onClear: () => void;
 }
 
-function rgbaToHex(color: { r: number; g: number; b: number }): string {
-  const toHex = (n: number) => n.toString(16).padStart(2, "0");
-  return `#${toHex(color.r)}${toHex(color.g)}${toHex(color.b)}`;
-}
-
-function hexToRgba(hex: string): { r: number; g: number; b: number; a: number } {
-  const r = Number.parseInt(hex.slice(1, 3), 16);
-  const g = Number.parseInt(hex.slice(3, 5), 16);
-  const b = Number.parseInt(hex.slice(5, 7), 16);
-  return { r, g, b, a: 255 };
-}
-
-const tools: { type: ToolType; label: string }[] = [
-  { type: "brush", label: "Brush" },
-  { type: "eraser", label: "Eraser" },
-  { type: "floodFill", label: "Flood Fill" },
+const tools: { type: ToolType; icon: string; label: string; shortcut: string }[] = [
+  { type: "brush", icon: "brush", label: "Brush", shortcut: "B" },
+  { type: "eraser", icon: "ink_eraser", label: "Eraser", shortcut: "E" },
+  { type: "floodFill", icon: "format_color_fill", label: "Fill", shortcut: "G" },
 ];
 
-export function ToolPanel({ tool, onToolChange, color, onColorChange, onClear }: ToolPanelProps) {
+export function ToolPanel({ tool, onToolChange, onClear }: ToolPanelProps) {
   return (
-    <div className="flex flex-col gap-2 p-2">
-      {tools.map(({ type, label }) => (
+    <div className="flex flex-col gap-px bg-[var(--border)] industrial-border shadow-2xl">
+      {tools.map(({ type, icon, label, shortcut }) => (
         <button
           key={type}
           type="button"
           onClick={() => onToolChange(type)}
-          className={`px-3 py-2 rounded text-sm ${
+          className={`w-12 h-12 flex items-center justify-center transition-all group relative ${
             tool === type
-              ? "bg-blue-600 text-white ring-2 ring-blue-400"
-              : "bg-gray-700 text-gray-200"
+              ? "bg-[var(--accent)] text-black"
+              : "bg-black text-gray-500 hover:bg-[var(--surface)] hover:text-white"
           }`}
         >
-          {label}
+          <span className="material-symbols-outlined">{icon}</span>
+          <span className="absolute left-14 bg-black text-[var(--accent)] px-2 py-1 text-[10px] uppercase font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+            {label} ({shortcut})
+          </span>
         </button>
       ))}
       <button
         type="button"
         onClick={onClear}
-        className="px-3 py-2 rounded text-sm bg-gray-700 text-gray-200 hover:bg-red-600"
+        className="w-12 h-12 flex items-center justify-center bg-black hover:bg-red-900/20 text-gray-500 hover:text-red-500 transition-all group relative border-t border-[var(--border)]"
       >
-        Clear
+        <span className="material-symbols-outlined">delete</span>
+        <span className="absolute left-14 bg-black text-red-500 px-2 py-1 text-[10px] uppercase font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+          Clear All
+        </span>
       </button>
-      <input
-        data-testid="color-picker"
-        type="color"
-        value={rgbaToHex(color)}
-        onChange={(e) => onColorChange(hexToRgba(e.target.value))}
-        className="w-full h-8 cursor-pointer"
-      />
     </div>
   );
 }

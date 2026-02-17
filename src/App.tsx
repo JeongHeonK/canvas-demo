@@ -4,7 +4,7 @@ import { FpsMonitor } from "./components/Dashboard/FpsMonitor";
 import { HistoryStack } from "./components/Dashboard/HistoryStack";
 import { MemoryComparison } from "./components/Dashboard/MemoryComparison";
 import { Layout } from "./components/Layout";
-import { BrushSizeSlider } from "./components/Tools/BrushSizeSlider";
+import { BottomBar } from "./components/Tools/BottomBar";
 import { ToolPanel } from "./components/Tools/ToolPanel";
 import type { MaskImageData } from "./engine/bitmask";
 import { useCanvas } from "./hooks/useCanvas";
@@ -98,6 +98,13 @@ function App() {
   const handleMouseEnter = useCallback(() => setCursorVisible(true), []);
   const handleMouseLeave = useCallback(() => setCursorVisible(false), []);
 
+  // Load sample image on mount
+  useEffect(() => {
+    if (!image) {
+      loadImage(`${import.meta.env.BASE_URL}samples/annotation.png`);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // T33: Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -119,52 +126,35 @@ function App() {
   return (
     <div role="application" onDragOver={handleDragOver} onDrop={handleDrop} className="h-screen">
       <Layout
-        toolsPanel={
-          <div className="flex flex-col gap-2 bg-gray-900 h-full border-r border-gray-700">
-            <div className="p-3 border-b border-gray-700">
-              <h1 className="text-sm font-bold text-white tracking-wider">PixelForge</h1>
-              <p className="text-[10px] text-gray-500 font-mono">
+        header={
+          <div className="flex items-center gap-4">
+            <div className="bg-[var(--accent)] text-black p-2 flex items-center justify-center">
+              <span className="material-symbols-outlined font-bold">brush</span>
+            </div>
+            <div>
+              <h1 className="font-bold text-xl tracking-tighter uppercase leading-none">
+                PixelForge
+              </h1>
+              <p className="text-[10px] font-mono text-[var(--accent)] tracking-widest mt-1">
+                {"v2.4.0-BETA // "}
                 {canvasSize.width}x{canvasSize.height}
               </p>
             </div>
-            <ToolPanel
-              tool={canvas.tool}
-              onToolChange={canvas.setTool}
-              color={canvas.color}
-              onColorChange={canvas.setColor}
-              onClear={canvas.clearMask}
-            />
-            <BrushSizeSlider size={canvas.brushSize} onSizeChange={canvas.setBrushSize} />
-            <div className="flex flex-col gap-1 px-2">
-              <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={canvas.layerSeparation}
-                  onChange={canvas.toggleLayerSeparation}
-                />
-                Layer Separation
-              </label>
-              <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={canvas.workerEnabled}
-                  onChange={canvas.toggleWorker}
-                />
-                Worker Enabled
-              </label>
-            </div>
           </div>
         }
+        toolsPanel={
+          <ToolPanel tool={canvas.tool} onToolChange={canvas.setTool} onClear={canvas.clearMask} />
+        }
         canvas={
-          <div className="relative flex items-center justify-center h-full bg-gray-800">
+          <div className="relative flex items-center justify-center">
             {!image ? (
               <button
                 type="button"
                 onClick={handlePlaceholderClick}
-                className="flex flex-col items-center gap-3 p-8 border-2 border-dashed border-gray-600 rounded-lg text-gray-400 hover:border-gray-400 hover:text-gray-200 transition-colors cursor-pointer"
+                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-8 text-gray-400 hover:text-gray-200 transition-colors cursor-pointer"
               >
                 <span className="material-symbols-outlined text-4xl">upload_file</span>
-                <span className="text-sm">Drop image here or click to load</span>
+                <span className="text-sm font-mono uppercase">Drop image or click to load</span>
               </button>
             ) : null}
             <CanvasEditor
@@ -184,8 +174,20 @@ function App() {
             />
           </div>
         }
+        bottomBar={
+          <BottomBar
+            brushSize={canvas.brushSize}
+            onBrushSizeChange={canvas.setBrushSize}
+            color={canvas.color}
+            onColorChange={canvas.setColor}
+            layerSeparation={canvas.layerSeparation}
+            onToggleLayerSeparation={canvas.toggleLayerSeparation}
+            workerEnabled={canvas.workerEnabled}
+            onToggleWorker={canvas.toggleWorker}
+          />
+        }
         dashboard={
-          <div className="flex flex-col gap-2 bg-gray-900 h-full border-l border-gray-700 w-56">
+          <>
             <FpsMonitor fps={fps} />
             <MemoryComparison memoryStats={canvas.memoryStats} />
             <HistoryStack
@@ -196,7 +198,7 @@ function App() {
               onUndo={canvas.undo}
               onRedo={canvas.redo}
             />
-          </div>
+          </>
         }
       />
     </div>

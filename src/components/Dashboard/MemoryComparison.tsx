@@ -7,7 +7,8 @@ interface MemoryComparisonProps {
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
   if (bytes < 1024) return `${bytes} B`;
-  return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function MemoryComparison({ memoryStats }: MemoryComparisonProps) {
@@ -15,34 +16,38 @@ export function MemoryComparison({ memoryStats }: MemoryComparisonProps) {
   const compressedPercent = Math.round(ratio * 100);
 
   return (
-    <div className="flex flex-col gap-2 p-2">
-      <div className="text-xs font-medium text-gray-400">Memory</div>
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <span className="text-xs w-16">Naive</span>
-          <div className="flex-1 bg-gray-800 rounded h-4 overflow-hidden">
-            <div
-              data-testid="bar-naive"
-              className="h-full bg-red-500 rounded"
-              style={{ width: "100%" }}
-            />
+    <div className="bg-black/95 industrial-border p-4">
+      <div className="space-y-3">
+        <div className="space-y-1">
+          <div className="flex justify-between text-[9px] uppercase text-gray-500 font-mono">
+            <span>Naive Buffer</span>
+            <span className="text-red-500">{formatBytes(naiveBytes)}</span>
           </div>
-          <span className="text-xs font-mono w-16 text-right">{formatBytes(naiveBytes)}</span>
+          <div className="w-full h-1 bg-gray-900">
+            <div data-testid="bar-naive" className="h-full bg-red-600" style={{ width: "100%" }} />
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs w-16">XOR+RLE</span>
-          <div className="flex-1 bg-gray-800 rounded h-4 overflow-hidden">
+        <div className="space-y-1">
+          <div className="flex justify-between text-[9px] uppercase text-gray-500 font-mono">
+            <span>XOR + RLE</span>
+            <span className="text-[var(--accent)]">{formatBytes(compressedBytes)}</span>
+          </div>
+          <div className="w-full h-1 bg-gray-900">
             <div
               data-testid="bar-compressed"
-              className="h-full bg-green-500 rounded"
-              style={{ width: `${naiveBytes === 0 ? 0 : compressedPercent}%` }}
+              className="h-full bg-[var(--accent)]"
+              style={{
+                width: `${naiveBytes === 0 ? 0 : compressedPercent}%`,
+              }}
             />
           </div>
-          <span className="text-xs font-mono w-16 text-right">{formatBytes(compressedBytes)}</span>
         </div>
       </div>
-      <div className="text-xs text-center text-gray-300">
-        Compression: <strong>{compressedPercent}%</strong>
+      <div className="bg-[var(--accent)] text-black p-2 flex items-center gap-2 mt-3">
+        <span className="material-symbols-outlined text-sm">verified</span>
+        <span className="font-mono text-[9px] font-bold uppercase">
+          Compression: {compressedPercent}%
+        </span>
       </div>
     </div>
   );

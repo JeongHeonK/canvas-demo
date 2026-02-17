@@ -7,6 +7,13 @@ interface HistoryStackProps {
   onRedo: () => void;
 }
 
+const MAX_HISTORY = 50;
+const TOTAL_SLOTS = 7;
+
+function slotKey(index: number): string {
+  return `slot-${index}`;
+}
+
 export function HistoryStack({
   undoCount,
   redoCount,
@@ -15,40 +22,58 @@ export function HistoryStack({
   onUndo,
   onRedo,
 }: HistoryStackProps) {
+  const filledSlots = Math.min(undoCount, TOTAL_SLOTS);
+
   return (
-    <div className="flex flex-col gap-2 p-2">
-      <div className="text-xs font-medium text-gray-400">History</div>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex flex-col items-center">
-          <span className="text-xs text-gray-400">Undo</span>
-          <span data-testid="undo-count" className="text-lg font-bold font-mono">
-            {undoCount}
-          </span>
-        </div>
-        <div className="flex flex-col items-center">
-          <span className="text-xs text-gray-400">Redo</span>
-          <span data-testid="redo-count" className="text-lg font-bold font-mono">
-            {redoCount}
-          </span>
+    <div className="industrial-border bg-black/95 p-4">
+      <div className="flex justify-between items-center mb-3">
+        <h3 className="text-[10px] font-bold uppercase text-gray-400">History Stack</h3>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={!canUndo}
+            onClick={onUndo}
+            aria-label="Undo"
+            className="text-gray-500 hover:text-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <span className="material-symbols-outlined text-sm">undo</span>
+          </button>
+          <button
+            type="button"
+            disabled={!canRedo}
+            onClick={onRedo}
+            aria-label="Redo"
+            className="text-gray-500 hover:text-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <span className="material-symbols-outlined text-sm">redo</span>
+          </button>
         </div>
       </div>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={!canUndo}
-          onClick={onUndo}
-          className="flex-1 px-3 py-1.5 rounded text-sm bg-gray-700 text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          Undo
-        </button>
-        <button
-          type="button"
-          disabled={!canRedo}
-          onClick={onRedo}
-          className="flex-1 px-3 py-1.5 rounded text-sm bg-gray-700 text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          Redo
-        </button>
+
+      <div className="flex gap-px h-6 w-full bg-[var(--border)] p-px">
+        {Array.from({ length: TOTAL_SLOTS }, (_, i) => {
+          if (i < filledSlots) {
+            const opacity = 30 + Math.round((70 * (i + 1)) / filledSlots);
+            return (
+              <div
+                key={slotKey(i)}
+                className="flex-1"
+                style={{
+                  backgroundColor: "var(--accent)",
+                  opacity: opacity / 100,
+                }}
+              />
+            );
+          }
+          return <div key={slotKey(i)} className="flex-1 bg-gray-900" />;
+        })}
+      </div>
+
+      <div className="flex justify-between text-[8px] font-mono text-gray-600 mt-2 uppercase">
+        <span data-testid="undo-count">
+          Stack: {undoCount}/{MAX_HISTORY}
+        </span>
+        <span data-testid="redo-count">Redo: {redoCount}</span>
       </div>
     </div>
   );

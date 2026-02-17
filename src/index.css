@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+:root {
+  --accent: #FFD700;
+  --bg-deep: #050505;
+  --surface: #111111;
+  --border: #222222;
+}
+
+* { border-radius: 0 !important; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-deep);
+  color: white;
+  margin: 0;
+  overflow: hidden;
+}
+
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+.canvas-container {
+  cursor: none;
+  background-image:
+    linear-gradient(to right, #111 1px, transparent 1px),
+    linear-gradient(to bottom, #111 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.industrial-border { border: 1px solid var(--border); }
