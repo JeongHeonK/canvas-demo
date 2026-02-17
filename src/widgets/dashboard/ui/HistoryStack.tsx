@@ -15,7 +15,7 @@ export function HistoryStack() {
   const undo = useHistoryStore((s) => s.undo);
   const redo = useHistoryStore((s) => s.redo);
 
-  const filledSlots = Math.min(undoCount, TOTAL_SLOTS);
+  const filledSlots = Math.min(Math.ceil((undoCount / MAX_HISTORY) * TOTAL_SLOTS), TOTAL_SLOTS);
 
   return (
     <div className="industrial-border bg-black/95 p-4">
