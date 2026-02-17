@@ -19,8 +19,8 @@ vi.mock("react-konva", () => {
 });
 
 // Mock renderMaskToCanvas to avoid ImageData dependency in jsdom
-vi.mock("../../stores", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../stores")>();
+vi.mock("../../features/painting/model/canvasStore", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../features/painting/model/canvasStore")>();
   const fakeCanvas = document.createElement("canvas");
   return {
     ...actual,
@@ -29,7 +29,7 @@ vi.mock("../../stores", async (importOriginal) => {
 });
 
 import { render, screen } from "@testing-library/react";
-import { useCanvasStore } from "../../stores";
+import { useCanvasStore } from "../../features/painting/model/canvasStore";
 import { CanvasEditor } from "../Canvas/CanvasEditor";
 
 describe("CanvasEditor", () => {

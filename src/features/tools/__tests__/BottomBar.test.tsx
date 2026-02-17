@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useCanvasStore } from "../../stores";
-import { BottomBar } from "../Tools/BottomBar";
+import { useCanvasStore } from "../../painting/model/canvasStore";
+import { BottomBar } from "../ui/BottomBar";
 
 describe("BottomBar", () => {
   beforeEach(() => {

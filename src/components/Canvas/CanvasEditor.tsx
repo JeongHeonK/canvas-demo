@@ -5,10 +5,10 @@ import {
   getIsPainting,
   renderMaskToCanvas,
   useCanvasStore,
-  useCursorStore,
-  useViewportStore,
-} from "../../stores";
-import { useHistoryStore } from "../../stores/historyStore";
+} from "../../features/painting/model/canvasStore";
+import { useHistoryStore } from "../../features/painting/model/historyStore";
+import { useCursorStore } from "../../features/viewport/model/cursorStore";
+import { useViewportStore } from "../../features/viewport/model/viewportStore";
 import { BackgroundLayer } from "./BackgroundLayer";
 import { DrawingLayer } from "./DrawingLayer";
 import { UILayer } from "./UILayer";

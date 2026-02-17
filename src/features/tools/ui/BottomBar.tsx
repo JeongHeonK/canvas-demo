@@ -1,4 +1,4 @@
-import { useCanvasStore } from "../../stores";
+import { useCanvasStore } from "../../painting/model/canvasStore";
 
 function rgbaToHex(color: { r: number; g: number; b: number }): string {
   const toHex = (n: number) => n.toString(16).padStart(2, "0");

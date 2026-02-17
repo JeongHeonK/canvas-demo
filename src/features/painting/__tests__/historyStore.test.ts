@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { setMaskPixel } from "../../shared/engine/bitmask";
-import { getMask, useCanvasStore } from "../canvasStore";
-import { useHistoryStore } from "../historyStore";
+import { setMaskPixel } from "../../../shared/engine/bitmask";
+import { getMask, useCanvasStore } from "../model/canvasStore";
+import { useHistoryStore } from "../model/historyStore";
 
 describe("historyStore", () => {
   beforeEach(() => {

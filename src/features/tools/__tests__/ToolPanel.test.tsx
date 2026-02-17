@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useCanvasStore } from "../../stores";
-import { ToolPanel } from "../Tools/ToolPanel";
+import { useCanvasStore } from "../../painting/model/canvasStore";
+import { ToolPanel } from "../ui/ToolPanel";
 
 describe("ToolPanel", () => {
   beforeEach(() => {

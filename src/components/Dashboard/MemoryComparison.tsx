@@ -1,4 +1,4 @@
-import { useHistoryStore } from "../../stores";
+import { useHistoryStore } from "../../features/painting/model/historyStore";
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";

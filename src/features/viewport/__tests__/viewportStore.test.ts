@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { useViewportStore } from "../viewportStore";
+import { useViewportStore } from "../model/viewportStore";
 
 describe("viewportStore", () => {
   beforeEach(() => {

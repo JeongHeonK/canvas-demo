@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useHistoryStore } from "../../stores";
+import { useHistoryStore } from "../../features/painting/model/historyStore";
 import { HistoryStack } from "../Dashboard/HistoryStack";
 
 describe("HistoryStack", () => {

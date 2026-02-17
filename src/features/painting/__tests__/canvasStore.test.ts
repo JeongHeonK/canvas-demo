@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getMask, useCanvasStore } from "../canvasStore";
+import { getMask, useCanvasStore } from "../model/canvasStore";
 
 describe("canvasStore", () => {
   beforeEach(() => {

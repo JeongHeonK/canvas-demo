@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { HistoryManager } from "../shared/engine/history";
-import type { MemoryStats } from "../shared/types";
+import { HistoryManager } from "../../../shared/engine/history";
+import type { MemoryStats } from "../../../shared/types";
 import { getMask, useCanvasStore } from "./canvasStore";
 
 interface HistoryStoreState {

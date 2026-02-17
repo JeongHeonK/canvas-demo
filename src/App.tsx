@@ -4,10 +4,11 @@ import { FpsMonitor } from "./components/Dashboard/FpsMonitor";
 import { HistoryStack } from "./components/Dashboard/HistoryStack";
 import { MemoryComparison } from "./components/Dashboard/MemoryComparison";
 import { Layout } from "./components/Layout";
-import { BottomBar } from "./components/Tools/BottomBar";
-import { ToolPanel } from "./components/Tools/ToolPanel";
+import { useCanvasStore } from "./features/painting/model/canvasStore";
+import { useHistoryStore } from "./features/painting/model/historyStore";
+import { BottomBar } from "./features/tools/ui/BottomBar";
+import { ToolPanel } from "./features/tools/ui/ToolPanel";
 import { useFps } from "./shared/hooks/useFps";
-import { useCanvasStore, useHistoryStore } from "./stores";
 
 function App() {
   const canvasSize = useCanvasStore((s) => s.canvasSize);

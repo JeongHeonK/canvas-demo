@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { useCursorStore } from "../cursorStore";
+import { useCursorStore } from "../model/cursorStore";
 
 describe("cursorStore", () => {
   beforeEach(() => {
