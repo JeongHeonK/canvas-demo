@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyBrush,
   applyXorDelta,
+  bresenhamLine,
   clearMask,
   cloneMask,
   createMask,
@@ -143,6 +144,54 @@ describe("bitmask", () => {
       const out = new Uint8Array(4);
       xorMasks(a, b, out);
       expect(out).toEqual(new Uint8Array([0, 1, 0, 1]));
+    });
+  });
+
+  describe("bresenhamLine", () => {
+    it("should visit start and end points", () => {
+      const points: [number, number][] = [];
+      bresenhamLine(0, 0, 5, 0, (x, y) => points.push([x, y]));
+      expect(points[0]).toEqual([0, 0]);
+      expect(points[points.length - 1]).toEqual([5, 0]);
+    });
+
+    it("should produce continuous line (no gaps)", () => {
+      const points: [number, number][] = [];
+      bresenhamLine(0, 0, 10, 7, (x, y) => points.push([x, y]));
+
+      for (let i = 1; i < points.length; i++) {
+        const dx = Math.abs(points[i][0] - points[i - 1][0]);
+        const dy = Math.abs(points[i][1] - points[i - 1][1]);
+        expect(dx).toBeLessThanOrEqual(1);
+        expect(dy).toBeLessThanOrEqual(1);
+      }
+    });
+
+    it("should handle single point (start === end)", () => {
+      const points: [number, number][] = [];
+      bresenhamLine(3, 3, 3, 3, (x, y) => points.push([x, y]));
+      expect(points).toEqual([[3, 3]]);
+    });
+
+    it("should handle diagonal lines", () => {
+      const points: [number, number][] = [];
+      bresenhamLine(0, 0, 4, 4, (x, y) => points.push([x, y]));
+      expect(points.length).toBe(5);
+      expect(points).toEqual([
+        [0, 0],
+        [1, 1],
+        [2, 2],
+        [3, 3],
+        [4, 4],
+      ]);
+    });
+
+    it("should handle negative direction", () => {
+      const points: [number, number][] = [];
+      bresenhamLine(5, 5, 0, 0, (x, y) => points.push([x, y]));
+      expect(points[0]).toEqual([5, 5]);
+      expect(points[points.length - 1]).toEqual([0, 0]);
+      expect(points.length).toBe(6);
     });
   });
 
