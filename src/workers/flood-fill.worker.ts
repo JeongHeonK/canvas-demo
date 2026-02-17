@@ -13,8 +13,5 @@ interface FloodFillMessage {
 self.onmessage = (e: MessageEvent<FloodFillMessage>) => {
   const { id, mask, x, y, fillValue, width, height } = e.data;
   floodFill(mask, x, y, fillValue, width, height);
-  (self as unknown as Worker).postMessage(
-    { id, mask },
-    { transfer: [mask.buffer] },
-  );
+  (self as unknown as Worker).postMessage({ id, mask }, { transfer: [mask.buffer] });
 };

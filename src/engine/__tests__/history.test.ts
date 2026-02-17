@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+import { createMask, getMaskPixel, setMaskPixel } from "../bitmask";
 import { HistoryManager } from "../history";
-import { createMask, setMaskPixel, getMaskPixel } from "../bitmask";
 
 describe("HistoryManager", () => {
   it("should start with empty undo/redo stacks", () => {

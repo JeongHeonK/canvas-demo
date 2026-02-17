@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { FloodFillWorker } from "../worker";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createMask, getMaskPixel, setMaskPixel } from "../bitmask";
+import { FloodFillWorker } from "../worker";
 
 describe("FloodFillWorker", () => {
   describe("with worker disabled (fallback)", () => {

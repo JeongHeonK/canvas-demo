@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { floodFill } from "../flood-fill";
+import { describe, expect, it } from "vitest";
 import { createMask, getMaskPixel, setMaskPixel } from "../bitmask";
+import { floodFill } from "../flood-fill";
 
 describe("floodFill", () => {
   it("should fill a 4-connected region from the start point", () => {

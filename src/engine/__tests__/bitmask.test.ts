@@ -1,14 +1,14 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  createMask,
   applyBrush,
-  getMaskPixel,
-  setMaskPixel,
+  applyXorDelta,
   clearMask,
   cloneMask,
+  createMask,
+  getMaskPixel,
   maskToImageData,
+  setMaskPixel,
   xorMasks,
-  applyXorDelta,
 } from "../bitmask";
 
 describe("bitmask", () => {

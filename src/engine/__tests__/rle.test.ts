@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { rleEncode, rleDecode } from "../rle";
+import { describe, expect, it } from "vitest";
+import { rleDecode, rleEncode } from "../rle";
 
 describe("rle", () => {
   describe("rleEncode / rleDecode roundtrip", () => {

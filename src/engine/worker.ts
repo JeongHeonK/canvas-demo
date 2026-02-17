@@ -52,7 +52,7 @@ export class FloodFillWorker {
 
     return new Promise<Uint8Array>((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
-      this.worker!.postMessage(
+      this.worker?.postMessage(
         { id, mask: copy, x, y, fillValue, width, height },
         { transfer: [copy.buffer] },
       );
@@ -82,10 +82,9 @@ export class FloodFillWorker {
   private ensureWorker(): void {
     if (this.worker) return;
 
-    this.worker = new Worker(
-      new URL("../workers/flood-fill.worker.ts", import.meta.url),
-      { type: "module" },
-    );
+    this.worker = new Worker(new URL("../workers/flood-fill.worker.ts", import.meta.url), {
+      type: "module",
+    });
 
     this.worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
       const { id, mask } = e.data;

@@ -1,6 +1,6 @@
 import type { HistoryEntry, MemoryStats } from "../types";
-import { xorMasks, applyXorDelta } from "./bitmask";
-import { rleEncode, rleDecode } from "./rle";
+import { applyXorDelta, xorMasks } from "./bitmask";
+import { rleDecode, rleEncode } from "./rle";
 
 export class HistoryManager {
   private undoStack: HistoryEntry[] = [];
@@ -33,7 +33,8 @@ export class HistoryManager {
   undo(currentMask: Uint8Array): void {
     if (!this.canUndo) return;
 
-    const entry = this.undoStack.pop()!;
+    const entry = this.undoStack.pop();
+    if (!entry) return;
     this.redoStack.push(entry);
 
     const delta = rleDecode(entry.delta, this.maskSize);
@@ -44,7 +45,8 @@ export class HistoryManager {
   redo(currentMask: Uint8Array): void {
     if (!this.canRedo) return;
 
-    const entry = this.redoStack.pop()!;
+    const entry = this.redoStack.pop();
+    if (!entry) return;
     this.undoStack.push(entry);
 
     const delta = rleDecode(entry.delta, this.maskSize);

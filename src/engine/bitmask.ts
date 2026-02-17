@@ -2,12 +2,7 @@ export function createMask(width: number, height: number): Uint8Array {
   return new Uint8Array(width * height);
 }
 
-export function getMaskPixel(
-  mask: Uint8Array,
-  x: number,
-  y: number,
-  width: number,
-): number {
+export function getMaskPixel(mask: Uint8Array, x: number, y: number, width: number): number {
   return mask[y * width + x];
 }
 
@@ -84,11 +79,7 @@ export function maskToImageData(
   return { data, width, height };
 }
 
-export function xorMasks(
-  a: Uint8Array,
-  b: Uint8Array,
-  out: Uint8Array,
-): void {
+export function xorMasks(a: Uint8Array, b: Uint8Array, out: Uint8Array): void {
   for (let i = 0; i < a.length; i++) {
     out[i] = a[i] ^ b[i];
   }
