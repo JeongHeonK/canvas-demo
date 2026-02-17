@@ -43,29 +43,13 @@ shared/     → 재사용 유틸, UI kit, API 클라이언트, 타입, 설정
 
 ### Slice 내부 구조 (Segments)
 
-각 slice는 용도별 segment로 구성:
+각 slice는 용도별 segment로 구성: `ui/`, `model/`, `api/`, `lib/`, `config/`
 
-| Segment | 역할 |
-|---------|------|
-| **ui/** | 컴포넌트, 스타일 |
-| **model/** | 비즈니스 로직, 스토어, 타입 |
-| **api/** | API 요청, 데이터 fetching |
-| **lib/** | 유틸리티, 헬퍼 함수 |
-| **config/** | 설정, 상수 |
+→ 상세 예시: [docs/architecture.md](docs/architecture.md)
 
-```
-features/auth/
-├── ui/           # LoginForm, AuthButton 등
-├── model/        # useAuth, authStore, types
-├── api/          # loginApi, logoutApi
-├── lib/          # tokenUtils, validation
-└── index.ts      # Public API (외부 노출 대상만 export)
-```
-
-### React / Next.js TypeScript
+### React TypeScript
 
 **컴포넌트 설계**:
-- Server Components 기본, `'use client'`는 인터랙션 필요 시에만
 - Composition over Inheritance: props.children, render props, compound components
 - 단방향 데이터 흐름 엄수. prop drilling 3단계 초과 시 Context 또는 상태 관리 도입
 
@@ -76,15 +60,9 @@ features/auth/
 - Discriminated union으로 상태 모델링
 - Generic으로 재사용 가능한 타입/컴포넌트 설계
 
-**Data Fetching & 상태**:
-- 서버 컴포넌트에서 데이터 fetch → 클라이언트 컴포넌트로 props 전달
-- Server Actions로 mutation 처리
-- Error Boundary + Suspense로 비동기 상태 관리
-
 **성능**:
 - `React.memo`, `useMemo`, `useCallback`은 측정 후 필요 시에만
-- Dynamic import (`next/dynamic`)으로 코드 분할
-- `next/image`, `next/font` 최적화 활용
+- 동적 import로 코드 분할
 - Barrel exports는 slice의 Public API(`index.ts`)에만 사용. 그 외 직접 import로 tree-shaking 보장
 
 ## Development
@@ -107,12 +85,11 @@ npm test
 1. 코드베이스 구조 + CLAUDE.md 읽기
 2. 변경 대상 파일을 포괄하는 상세 구현 계획 작성
 3. 모든 파일에 걸쳐 변경 구현
-4. 각 주요 변경 후 테스트 실행 → 실패 수정 → 통과할 때까지 반복
-5. 린터 실행 및 이슈 수정
-6. 변경 요약 커밋 메시지 작성 후 커밋
-7. README/버전 업데이트 (필요 시)
+4. 린터 실행 및 이슈 수정
+5. `/git-commit` 스킬로 커밋 (직접 `git commit` 금지)
+6. README/버전 업데이트 (필요 시)
 
-**원칙**: 확인 요청 없이 전체 사이클 자율 완료. 멈추지 말 것.
+**원칙**: 구현~검증까지 자율 완료. 단, 커밋은 반드시 `/git-commit` 스킬을 사용할 것.
 
 ### 병렬 리팩토링 사이클
 
@@ -124,7 +101,7 @@ npm test
 4. 모든 서브 에이전트 완료 후 전체 일관성 검토
 5. 테스트 실행 → 통합 이슈 수정
 6. 린터 실행 → 경고 수정
-7. 상세 메시지로 커밋
+7. `/git-commit` 스킬로 커밋 (직접 `git commit` 금지)
 
 **충돌 처리**: 서브 에이전트 간 충돌은 의존성 인식 순서(blockedBy)를 우선하여 해결.
 
@@ -133,23 +110,22 @@ npm test
 미완성 세션 방지를 위한 체크포인트 기반 진행:
 
 1. 작업을 번호 매긴 마일스톤으로 분할
-2. 각 마일스톤 완료 후 테스트 실행, `checkpoint: [마일스톤 설명]` 메시지로 커밋
+2. 각 마일스톤 완료 후 테스트 실행 → `/git-commit` 스킬로 체크포인트 커밋
 3. 오류/모호함 발생 시 멈추지 말 것 — 최선의 판단 후 코드 주석에 가정 문서화하고 계속 진행
 4. 모든 마일스톤 후 전체 테스트 + 린터 실행, 실패 수정
-5. 최종 요약 커밋 작성
+5. `/git-commit` 스킬로 최종 커밋
 6. 완료 검증: 모든 파일 저장, 테스트 통과, 린터 클린, README 업데이트
 
-**원칙**: 절대 미완성 상태로 세션을 끝내지 말 것 — 항상 진행 상황을 커밋할 것.
+**원칙**: 절대 미완성 상태로 세션을 끝내지 말 것 — 항상 `/git-commit` 스킬로 진행 상황을 커밋할 것.
 
 ## Conventions
 
-- **Commit**: `<type>(<scope>): <설명>`
+- **Commit**: 반드시 `/git-commit` 스킬을 사용. 직접 `git commit` 실행 금지. 형식: `<type>(<scope>): <설명>`
 - **TypeScript 우선**: 새 파일은 항상 TypeScript 사용, strict 타이핑 선호
 - **세션 내 완료**: 버전 범프와 README 업데이트는 같은 세션에서 반드시 완료 — 후속 작업으로 남기지 말 것
 - **체크포인트 실행**: 다중 파일 구현 시 명시적 체크포인트로 분할, 각 단계 완료 확인 후 다음 진행
-- **점진적 커밋**: 각 논리적 단위 완료 후 즉시 커밋. 핵심 변경이 모두 커밋될 때까지 버전/README 업데이트로 넘어가지 말 것
-- **변경 후 검증**: 변경 후 테스트/타입 체커 실행. (1) 무엇이 변경되었는지 (2) 테스트 통과/실패 (3) 타입 오류 유무 요약. 모든 검사 통과 시에만 완료 표시
-- **텍스트 수정 표준화**: 대량 문자열 교체 시 이전/이후 diff 표시 후 교체 확인. 완료 후 grep으로 이전 문자열 잔여 인스턴스 없음 확인
+- **점진적 커밋**: 각 논리적 단위 완료 후 `/git-commit` 스킬로 커밋. 핵심 변경이 모두 커밋될 때까지 버전/README 업데이트로 넘어가지 말 것
+- **lint-ignore 금지**: `biome-ignore`, `eslint-disable`, `@ts-ignore` 등 린터/타입 억제 주석 사용 금지. 린트 오류는 코드 수정으로 해결할 것
 - [TODO: 추가 코딩 컨벤션, 네이밍 규칙 등]
 
 ## Context Management
