@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Layout } from "../Layout";
+import { Layout } from "../ui/Layout";
 
 describe("Layout", () => {
   it("renders three areas: tools, canvas, dashboard", () => {

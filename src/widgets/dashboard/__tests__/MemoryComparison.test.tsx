@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useHistoryStore } from "../../features/painting/model/historyStore";
-import { MemoryComparison } from "../Dashboard/MemoryComparison";
+import { useHistoryStore } from "../../../features/painting";
+import { MemoryComparison } from "../ui/MemoryComparison";
 
 describe("MemoryComparison", () => {
   beforeEach(() => {

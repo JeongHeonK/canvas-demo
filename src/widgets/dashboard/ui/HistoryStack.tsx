@@ -1,4 +1,4 @@
-import { useHistoryStore } from "../../features/painting/model/historyStore";
+import { useHistoryStore } from "../../../features/painting";
 
 const MAX_HISTORY = 50;
 const TOTAL_SLOTS = 7;

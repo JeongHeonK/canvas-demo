@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { FpsMonitor } from "../Dashboard/FpsMonitor";
+import { FpsMonitor } from "../ui/FpsMonitor";
 
 describe("FpsMonitor", () => {
   it("displays fps value", () => {

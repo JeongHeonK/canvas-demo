@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
-import { CanvasEditor } from "./components/Canvas/CanvasEditor";
-import { FpsMonitor } from "./components/Dashboard/FpsMonitor";
-import { HistoryStack } from "./components/Dashboard/HistoryStack";
-import { MemoryComparison } from "./components/Dashboard/MemoryComparison";
-import { Layout } from "./components/Layout";
+import { CanvasEditor } from "./widgets/canvas-editor";
+import { FpsMonitor, HistoryStack, MemoryComparison } from "./widgets/dashboard";
+import { Layout } from "./widgets/layout";
 import { useCanvasStore } from "./features/painting/model/canvasStore";
 import { useHistoryStore } from "./features/painting/model/historyStore";
 import { BottomBar } from "./features/tools/ui/BottomBar";
