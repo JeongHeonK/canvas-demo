@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from "react";
+import { memo, useMemo } from "react";
 import { Image, Layer } from "react-konva";
 
 interface DrawingLayerProps {
@@ -12,17 +12,11 @@ export const DrawingLayer = memo(function DrawingLayer({
   width,
   height,
 }: DrawingLayerProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const imageRef = useRef<HTMLCanvasElement | null>(null);
+  // Derive canvas from maskImageData during render (rerender-derived-state-no-effect)
+  const maskCanvas = useMemo(() => {
+    if (!maskImageData) return null;
 
-  useEffect(() => {
-    if (!maskImageData) return;
-
-    if (!canvasRef.current) {
-      canvasRef.current = document.createElement("canvas");
-    }
-
-    const canvas = canvasRef.current;
+    const canvas = document.createElement("canvas");
     canvas.width = maskImageData.width;
     canvas.height = maskImageData.height;
 
@@ -31,12 +25,10 @@ export const DrawingLayer = memo(function DrawingLayer({
       ctx.putImageData(maskImageData, 0, 0);
     }
 
-    imageRef.current = canvas;
+    return canvas;
   }, [maskImageData]);
 
   return (
-    <Layer>
-      {imageRef.current && <Image image={imageRef.current} width={width} height={height} />}
-    </Layer>
+    <Layer>{maskCanvas ? <Image image={maskCanvas} width={width} height={height} /> : null}</Layer>
   );
 });

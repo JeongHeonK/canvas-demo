@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from "react";
+import { memo, useMemo } from "react";
 import { Circle, Image, Layer, Line, Stage } from "react-konva";
 import type { Point } from "../../types";
 import { BackgroundLayer } from "./BackgroundLayer";
@@ -21,6 +21,10 @@ interface CanvasEditorProps {
   onMouseLeave: () => void;
 }
 
+type KonvaStageEvent = {
+  target: { getStage: () => { getPointerPosition: () => Point | null } | null };
+};
+
 export const CanvasEditor = memo(function CanvasEditor({
   image,
   maskImageData,
@@ -36,16 +40,11 @@ export const CanvasEditor = memo(function CanvasEditor({
   onMouseEnter,
   onMouseLeave,
 }: CanvasEditorProps) {
-  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  // Derive canvas from maskImageData during render (rerender-derived-state-no-effect)
+  const maskCanvas = useMemo(() => {
+    if (!maskImageData) return null;
 
-  useEffect(() => {
-    if (!maskImageData) return;
-
-    if (!maskCanvasRef.current) {
-      maskCanvasRef.current = document.createElement("canvas");
-    }
-
-    const canvas = maskCanvasRef.current;
+    const canvas = document.createElement("canvas");
     canvas.width = maskImageData.width;
     canvas.height = maskImageData.height;
 
@@ -53,28 +52,27 @@ export const CanvasEditor = memo(function CanvasEditor({
     if (ctx) {
       ctx.putImageData(maskImageData, 0, 0);
     }
+
+    return canvas;
   }, [maskImageData]);
 
-  const getPointerPos = (e: {
-    target: { getStage: () => { getPointerPosition: () => Point | null } | null };
-  }): Point | null => {
+  const getPointerPos = (e: KonvaStageEvent): Point | null => {
     const stage = e.target.getStage();
     return stage?.getPointerPosition() ?? null;
   };
 
-  const handleMouseDown = (e: {
-    target: { getStage: () => { getPointerPosition: () => Point | null } | null };
-  }) => {
+  const handleMouseDown = (e: KonvaStageEvent) => {
     const pos = getPointerPos(e);
     if (pos) onMouseDown(pos);
   };
 
-  const handleMouseMove = (e: {
-    target: { getStage: () => { getPointerPosition: () => Point | null } | null };
-  }) => {
+  const handleMouseMove = (e: KonvaStageEvent) => {
     const pos = getPointerPos(e);
     if (pos) onMouseMove(pos);
   };
+
+  const half = brushSize / 2;
+  const crossLen = half + 4;
 
   if (layerSeparation) {
     return (
@@ -99,9 +97,6 @@ export const CanvasEditor = memo(function CanvasEditor({
     );
   }
 
-  const half = brushSize / 2;
-  const crossLen = half + 4;
-
   return (
     <Stage
       width={width}
@@ -113,11 +108,9 @@ export const CanvasEditor = memo(function CanvasEditor({
       onMouseLeave={onMouseLeave}
     >
       <Layer>
-        {image && <Image image={image} width={width} height={height} />}
-        {maskCanvasRef.current && (
-          <Image image={maskCanvasRef.current} width={width} height={height} />
-        )}
-        {cursorVisible && (
+        {image ? <Image image={image} width={width} height={height} /> : null}
+        {maskCanvas ? <Image image={maskCanvas} width={width} height={height} /> : null}
+        {cursorVisible ? (
           <>
             <Circle
               x={cursorPos.x}
@@ -137,7 +130,7 @@ export const CanvasEditor = memo(function CanvasEditor({
               strokeWidth={0.5}
             />
           </>
-        )}
+        ) : null}
       </Layer>
     </Stage>
   );
