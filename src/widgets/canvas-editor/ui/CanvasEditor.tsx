@@ -7,10 +7,7 @@ import {
   useCanvasStore,
   useHistoryStore,
 } from "../../../features/painting";
-import {
-  useCursorStore,
-  useViewportStore,
-} from "../../../features/viewport";
+import { useCursorStore, useViewportStore } from "../../../features/viewport";
 import { BackgroundLayer } from "./BackgroundLayer";
 import { DrawingLayer } from "./DrawingLayer";
 import { UILayer } from "./UILayer";

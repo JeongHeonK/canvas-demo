@@ -1,3 +1,4 @@
+export type { MaskImageData } from "./bitmask";
 export {
   applyBrush,
   applyXorDelta,
@@ -10,7 +11,6 @@ export {
   setMaskPixel,
   xorMasks,
 } from "./bitmask";
-export type { MaskImageData } from "./bitmask";
 export { floodFill } from "./flood-fill";
 export { HistoryManager } from "./history";
 export { rleDecode, rleEncode } from "./rle";

@@ -1,2 +1,2 @@
-export { useCanvasStore, getMask, getIsPainting, renderMaskToCanvas } from "./model/canvasStore";
+export { getIsPainting, getMask, renderMaskToCanvas, useCanvasStore } from "./model/canvasStore";
 export { useHistoryStore } from "./model/historyStore";
