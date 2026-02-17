@@ -7,7 +7,7 @@ import {
   maskToImageData,
 } from "../engine/bitmask";
 import { FloodFillWorker } from "../engine/worker";
-import type { Point, ToolType } from "../types";
+import type { MemoryStats, Point, ToolType } from "../types";
 import { useHistory } from "./useHistory";
 
 interface UseCanvasReturn {
@@ -21,6 +21,7 @@ interface UseCanvasReturn {
   maskImageData: MaskImageData;
   canUndo: boolean;
   canRedo: boolean;
+  memoryStats: MemoryStats;
   setTool: (tool: ToolType) => void;
   setBrushSize: (size: number) => void;
   setColor: (color: { r: number; g: number; b: number; a: number }) => void;
@@ -137,6 +138,7 @@ export function useCanvas(width: number, height: number): UseCanvasReturn {
     maskImageData,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
+    memoryStats: history.memoryStats,
     setTool,
     setBrushSize,
     setColor,
